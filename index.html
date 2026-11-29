@@ -3384,15 +3384,29 @@ setInterval(()=>{const v=!!(MP.r&&MP.playing&&st=='play');P_.style.display=v?'bl
 
 /* amigos no mapa */
 const GH=new Map();
-function ghost(g,d,now){const c=okc(d.c),f=d.fl<0?-1:1,X=g.x,Y=g.y,mv=Math.abs((+d.x||0)-g.x)>.6,sw=mv?Math.sin(now/70)*3:0;
- x.save();x.globalAlpha=.88;x.translate(X+9,Y+34);x.scale(f,1);
- x.fillStyle='#2a2438';x.fillRect(-6+sw,-12,5,12);x.fillRect(1-sw,-12,5,12);x.fillStyle=c;x.fillRect(-7,-26,14,15);
- x.fillStyle='#f1d3b0';x.beginPath();x.arc(0,-31,6,0,7);x.fill();x.fillStyle=c;x.beginPath();x.arc(0,-33,6.2,Math.PI,0);x.fill();
- x.fillStyle='#1a1424';x.fillRect(2,-32,2,2);x.strokeStyle='#dfe6ee';x.lineWidth=2.5;x.beginPath();
- if(d.at)x.arc(2,-16,26,-1.2,.7);else{x.moveTo(6,-16);x.lineTo(15,-8)}x.stroke();x.restore();
- x.save();x.textAlign='center';x.font='bold 10px system-ui';const n=nm(d.n);x.fillStyle='rgba(0,0,0,.65)';x.fillText(n,X+10,Y-11);x.fillStyle=c;x.fillText(n,X+9,Y-12);
- const hp=Math.max(0,Math.min(1,(+d.hp||0)/(+d.mh||1)));x.fillStyle='rgba(0,0,0,.6)';x.fillRect(X-4,Y-8,26,3);x.fillStyle='#ff6a70';x.fillRect(X-4,Y-8,26*hp,3);
- if(now-g.et<3500&&EM.includes(d.em)){x.font='18px system-ui';x.fillText(d.em,X+9,Y-26)}x.restore()}
+/* amigos: o mesmo personagem do jogador local (drawP0), recolorido na cor escolhida no lobby */
+function tintPass(c){
+  const sd=(k,v)=>{const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);d.set.call(x,v);Object.defineProperty(x,k,{configurable:true,get:()=>v,set(){}})};
+  x.save();const ks=SKT;SKT=1;
+  try{for(const m of['color','soft-light']){sd('fillStyle',c);sd('strokeStyle','rgba(0,0,0,0)');sd('globalCompositeOperation',m);drawP0()}}
+  finally{SKT=ks;for(const k of['fillStyle','strokeStyle','globalCompositeOperation'])delete x[k];x.restore()}
+}
+function ghost(g,d,now){
+  const c=okc(d.c),f=d.fl<0?-1:1,X=g.x,Y=g.y;
+  const dt=Math.min(.05,Math.max(.001,(now-(g.lt===undefined?now:g.lt))/1000));
+  const vx=g.lx===undefined?0:(X-g.lx)/dt,vy=g.ly===undefined?0:(Y-g.ly)/dt;
+  g.lx=X;g.ly=Y;g.lt=now;
+  const q=g.P||(g.P={inv:0,dIT:0,djT:0,lT:0,cb:0,rb:0,ab:0,rT:0,ph:0,at:0});
+  q.x=X;q.y=Y;q.f=f;q.vx=vx;q.vy=vy;q.og=Math.abs(vy)<40?1:0;q.ph+=Math.abs(vx)*dt*.07;
+  q.at=d.at?.3-(now%300)/1000:0;
+  const me=P,sa=window.SKACC;
+  x.save();x.globalAlpha=.88;window.SKACC=null;P=q;
+  try{drawP0();tintPass(c)}catch(e){}
+  finally{P=me;window.SKACC=sa;x.restore()}
+  x.save();x.textAlign='center';x.font='bold 10px system-ui';const n=nm(d.n);x.fillStyle='rgba(0,0,0,.65)';x.fillText(n,X+10,Y-11);x.fillStyle=c;x.fillText(n,X+9,Y-12);
+  const hp=Math.max(0,Math.min(1,(+d.hp||0)/(+d.mh||1)));x.fillStyle='rgba(0,0,0,.6)';x.fillRect(X-4,Y-8,26,3);x.fillStyle='#ff6a70';x.fillRect(X-4,Y-8,26*hp,3);
+  if(now-g.et<3500&&EM.includes(d.em)){x.font='18px system-ui';x.fillText(d.em,X+9,Y-26)}x.restore()
+}
 function ghosts(){if(!MP.r||!MP.playing||st!='play')return;const now=performance.now(),seen=new Set();
  for(const p of MP.r.peers()){if(p.sameTab)continue;const d=p.presence;if(!d||d.s!==1||d.F!==F)continue;seen.add(p.peer);
   let g=GH.get(p.peer);if(!g){g={x:+d.x||0,y:+d.y||0,en:d.en,et:-1e9};GH.set(p.peer,g)}
