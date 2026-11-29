@@ -251,6 +251,9 @@ newP();BAG={mat:{},itm:{},eq:{}};SK={};let f=1;const s=c&&ld();if(s){Object.assi
 function sf(n){F=n;const ti=Math.min(9,(n-1)/10|0),boss=n%10==0;W=boss?1200:1500+Math.min(n,60)*6;P.x=60;P.y=GY-34;P.vx=P.vy=0;P.hp=Math.min(P.mhp,P.hp+P.mhp*.08);E=[];PR=[];PL=[];PA=[];TX=[];cleared=0;door={x:W-70,o:0};fade=1;
 let np=2+R()*3|0,top=null;if(boss){PL.push({x:200,y:GY-60,w:110},{x:W-310,y:GY-60,w:110},{x:W/2-50,y:GY-115,w:100})}else for(let k=0;k<np;k++){const px=300+k*(W-600)/np+rn(0,80);PL.push({x:px,y:GY-60,w:rn(90,130)});if(R()<.55){const u={x:px+60,y:GY-115,w:rn(70,100)};PL.push(u);top=u}}
 CH=(boss||R()<.55)?(top&&R()<.8?{x:top.x+top.w/2-12,y:top.y-18,o:0}:{x:rn(500,W-300),y:GY-18,o:0}):null;if(CH)CH.b=boss||n%5==0;if(boss){window.CHP={x:W-190,y:GY-18,o:0,b:1};CH=null}else window.CHP=null;
+/* Até aqui o andar é igual para a sala toda (semente do multiplayer).
+   Dos mobs em diante, cada jogador sorteia os seus: cada um enfrenta o próprio monstro. */
+window.__RS=null;
 if(boss)E.push(mk(5,W-300,n));const cnt=boss?0:Math.min(14,4+n/6|0),U=[0];{const q=(n-1)%10;if(q>=1)U.push(1);if(q>=3)U.push(2);if(q>=5)U.push(3);if(q>=7)U.push(4)}
 for(let k=0;k<cnt;k++)E.push(mk(U[Math.sqrt(R())*U.length|0],350+k*(W-700)/cnt+rn(0,60),n));
 msg=boss?'CHEFÃO: '+BN[ti]:`Andar ${n} — ${TH[ti][0]}`;msgT=3}
@@ -383,10 +386,14 @@ const KM={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R'};
 addEventListener('keydown',e=>{if(KM[e.key])K[KM[e.key]]=1;if(e.key=='ArrowUp'||e.key=='w'||e.key==' ')I.j=1;if('jkzx'.includes(e.key))I.a=1});
 addEventListener('keyup',e=>{if(KM[e.key])K[KM[e.key]]=0});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-let last=0,_ue=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.033,(t-last)/1000||0);last=t;
+let last=0,_ue=0,_lastT=-1e9,_fc=0;function loop(t){requestAnimationFrame(loop);/* limite de 60 fps: em telas de 120 Hz pula um quadro de cada dois */if(t-_lastT<15.5)return;_lastT=t;_fc++;const dt=Math.min(.033,(t-last)/1000||0);last=t;
 if(innerHeight>innerWidth){K.L=K.R=0}else if(st=='play'){try{upd(dt);_ue=0}catch(err){window.__ERR=err;console.error('upd',err);if(++_ue==90){_ue=0;try{sf(F)}catch(e2){console.error('recover',e2)}}}}
 if(st=='play'||st=='dead'||st=='edit'){try{draw()}catch(err){window.__ERR=err;console.error('draw',err);try{x.restore();x.restore();x.restore()}catch(e3){}}}}
 rs();newP();sf(1);msgT=0;menu();requestAnimationFrame(loop);
+/* contador de fps (opcional, em Configurações): conta os quadros que o loop processa */
+(()=>{let box=null,t0=performance.now(),n0=0;setInterval(()=>{if(!UI.fps){if(box)box.style.display='none';n0=_fc;t0=performance.now();return}
+if(!box){box=document.createElement('div');box.id='fpsB';box.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:25;pointer-events:none;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.6);color:#9ff59f;font:bold 12px ui-monospace,Menlo,monospace';document.body.appendChild(box)}
+const now=performance.now(),fps=Math.round((_fc-n0)*1000/Math.max(1,now-t0));n0=_fc;t0=now;box.style.display='block';box.textContent='FPS '+fps},500)})();
 </script><script>
 /* ===== v2: personagem e inimigos realistas + ataques com telegrafia ===== */
 const SN=Math.sin,CS=Math.cos,PI=Math.PI,lp=(a,b,t)=>a+(b-a)*t,eo=t=>1-(1-t)*(1-t);
@@ -945,7 +952,7 @@ const opR=()=>{const v=Math.round(UI.co*100);return `<div class='dr'><label>Opac
 const volX=(k,lb,id,t)=>{const v=Math.round((UI[k]??1)*100);return `<div class='dr'><label>${lb} <b id='${id}'>${v}%</b></label><input type='range' min='0' max='200' value='${v}' style='--p:${v/2}%' oninput='UI.${k}=this.value/100;$(\"${id}\").textContent=this.value+\"%\";this.style.setProperty(\"--p\",this.value/2+\"%\");SND.apply();saveUI()' onchange='${t}'></div>`};
 const volR0=()=>{const v=Math.round(UI.vol*100);return `<div class='dr'><label>Volume <b id='vov'>${v}%</b></label><input type='range' min='0' max='100' value='${v}' style='--p:${v}%' oninput='UI.vol=this.value/100;$(\"vov\").textContent=this.value+\"%\";this.style.setProperty(\"--p\",this.value+\"%\");SND.apply();saveUI()' onchange='SND.swing(0)'></div>`};
 const volR=()=>volR0()+volX('vj','Volume do pulo','vojv','SND.jump(1)')+volX('va','Volume do ataque','voav','SND.swing(0)');
-function sw2(){return `<div class='dg'><div class='dr'><label>Tremor de tela</label>${swB('shake')}</div><div class='dr'><label>Números flutuantes</label>${swB('num')}</div><div class='dr'><label>Efeitos sonoros</label>${swB('sfx')}</div><div class='dr'><label>Som ambiente</label>${swB('amb')}</div><div class='dr'><label>Vender repetidos</label>${swB('autosell')}</div><div class='dr'><label>Pausa nos golpes</label>${swB('hs')}</div><div class='dr'><label>Som no modo silencioso</label>${swB('sil')}</div></div>`}
+function sw2(){return `<div class='dg'><div class='dr'><label>Tremor de tela</label>${swB('shake')}</div><div class='dr'><label>Números flutuantes</label>${swB('num')}</div><div class='dr'><label>Efeitos sonoros</label>${swB('sfx')}</div><div class='dr'><label>Som ambiente</label>${swB('amb')}</div><div class='dr'><label>Vender repetidos</label>${swB('autosell')}</div><div class='dr'><label>Pausa nos golpes</label>${swB('hs')}</div><div class='dr'><label>Som no modo silencioso</label>${swB('sil')}</div><div class='dr'><label>Mostrar FPS</label>${swB('fps')}</div></div>`}
 function pauseUI(){st='pause';K.L=K.R=0;
 show(`<div class='dk'><div class='dh'><b>PAUSA</b><span>Andar ${F} / 100 · Nv ${P.lvl}</span></div>${opR()}${volR()}${sw2()}${qR()}<div class='dr'><label>Layout do HUD</label><span style='display:flex;gap:6px'><button class='sm' onclick='hudEdit()'>🎛 Editar</button><button class='sm' onclick='UI.ly={};saveUI();applyLY();pauseUI()'>Restaurar</button></span></div><div class='db'><button class='pr' onclick='resume()'>▶ Continuar</button><button class='gh' onclick='quitUI()'>Sair para o menu</button></div></div>`,'pz')}
 function quitUI(){show(`<div class='dk'><div class='dh'><b>SAIR PARA O MENU?</b></div><p>O progresso deste andar será perdido. Você volta ao último checkpoint salvo.</p><div class='db'><button onclick='pauseUI()'>Cancelar</button><button class='gh' onclick='st="menu";menu()'>Sair</button></div></div>`,'pz')}
@@ -3302,7 +3309,7 @@ window.claude={use:async n=>n==='room'?ROOM:null};
 
 </script><script id="mp-script">(()=>{
 const MP={r:null,code:'',playing:0,en:0,em:'',err:'',cl:undefined,un:null};
-const COLS=['#ffb84d','#6be36b','#7be0ff','#d68bff','#ff6a70','#f3e9d2'],EM=['👍','😂','❗','🆘'];
+const COLS=['#ffb84d','#6be36b','#7be0ff','#d68bff','#ff6a70','#f3e9d2','#e02f3c','#8a3ffc'],EM=['👍','😂','❗','🆘'];
 try{MP.name=localStorage.getItem('t100mpn')||'';MP.col=localStorage.getItem('t100mpc')||COLS[0]}catch(e){}
 if(!MP.name)MP.name='Jogador'+(10+Math.floor(Math.random()*90));
 if(!COLS.includes(MP.col))MP.col=COLS[0];
@@ -3310,7 +3317,10 @@ const sv_=()=>{try{localStorage.setItem('t100mpn',MP.name);localStorage.setItem(
 const nm=s=>String(s||'').replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,12)||'Jogador',okc=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ffb84d';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const mul=a=>()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-/* mesmo código de sala + mesmo andar = mesmo mapa */
+/* mesmo código de sala + mesmo andar = mesmo mapa (plataformas, baús, portas).
+   Os mobs e eventos do andar são sorteados à parte em sf(), para cada jogador. */
+/* usado pelo sistema de volta à sala (mp-respawn): amigos desta aba não contam */
+window.__mpInfo=()=>{try{return MP.playing&&MP.code&&MP.r?{peers:MP.r.peers().filter(p=>!p.sameTab)}:null}catch(e){return null}};
 const _sf=sf;sf=function(n){if(MP.playing&&MP.code){window.__RS=mul(hash(MP.code+'|'+n));try{return _sf.apply(this,arguments)}finally{window.__RS=null}}return _sf.apply(this,arguments)};
 
 const css=document.createElement('style');css.textContent=`
@@ -3421,7 +3431,7 @@ if(st=='menu')addBtn();
 /* ===== CENÁRIOS v9: texturas procedurais sem emenda + camadas com paralaxe ===== */
 (()=>{
 const TW=1024,P2=Math.PI*2;let SD=0;
-const H=(a,b)=>{const n=Math.sin(a*127.1+(b||0)*311.7+SD*17.3)*43758.5453;return n-Math.floor(n)};
+const HT=new Float64Array(512*512);let HTS=NaN;const H=(a,b)=>{if(HTS!==SD){HT.fill(NaN);HTS=SD}const bb=b||0;if(Number.isInteger(a)&&Number.isInteger(bb)&&a>=0&&a<512&&bb>=0&&bb<512){const q=a*512+bb;let v=HT[q];if(v!==v){const n=Math.sin(a*127.1+bb*311.7+SD*17.3)*43758.5453;v=n-Math.floor(n);HT[q]=v}return v}const n=Math.sin(a*127.1+bb*311.7+SD*17.3)*43758.5453;return n-Math.floor(n)};
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),
 mx=(a,b,k)=>{const A=hx(a),B=hx(b);return A.map((v,i)=>v+(B[i]-v)*k)},
 M=(a,b,k)=>'rgb('+mx(a,b,k).map(Math.round)+')',
@@ -3610,11 +3620,8 @@ window.NB=function(boss){const ti=Math.min(9,(F-1)/10|0),t=TH[ti],k=ti+'|'+S+'|'
 if(!C||CK!=k){if(C)for(const l of C.L)l.c.width=l.c.height=0;C=build(ti,boss);CK=k}
 tile(0,FP[0],0);
 if(boss)arena(ti,t,ac);
-if(ti==0||ti==7||ti==8||ti==3){x.globalCompositeOperation='lighter';const ox=-((cam*.2)%TW);for(let q=0;q<2;q++)for(let i=0;i<4;i++){const sx=ox+q*TW+i*256+128;if(sx<-200||sx>VW+200)continue;const g=x.createLinearGradient(sx,100,sx+130,GY);g.addColorStop(0,'rgba(190,210,255,'+(.15+.05*Math.sin(T*.7+i))+')');g.addColorStop(1,'rgba(190,210,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(sx-24,110);x.lineTo(sx+24,110);x.lineTo(sx+170,GY);x.lineTo(sx+60,GY);x.fill()}x.globalCompositeOperation='source-over'}
-if(ti==5){x.globalCompositeOperation='lighter';[['#6bffb0',60],['#7ad0ff',100],['#c26bff',140]].forEach((q,i)=>{const g=x.createLinearGradient(0,q[1]-30,0,q[1]+60);g.addColorStop(0,A(q[0],0));g.addColorStop(.4,A(q[0],.26));g.addColorStop(1,A(q[0],0));x.fillStyle=g;x.beginPath();x.moveTo(0,q[1]);for(let px=0;px<=VW+20;px+=20)x.lineTo(px,q[1]+Math.sin(px*.012+T*.6+i*2)*18);for(let px=VW+20;px>=0;px-=20)x.lineTo(px,q[1]+60+Math.sin(px*.012+T*.6+i*2)*18);x.fill()});x.globalCompositeOperation='source-over'}
-tile(1,FP[1],0);lights(1,FP[1]);tile(2,FP[2],0);lights(2,FP[2]);
-fog(ti==4||ti==9?'#ff5a20':ac,5,GY-80,GY-20,5,.1,.3);
-tile(3,1,GY-10);if(boss)arenaFloor(ti);motes(ti);
+tile(1,FP[1],0);tile(2,FP[2],0);
+tile(3,1,GY-10);if(boss)arenaFloor(ti);
 if(ti==4){x.globalCompositeOperation='lighter';x.globalAlpha=.4+.1*Math.sin(T*1.4);const s=Math.max(VW*1.3,500);x.drawImage(glw('#ff6a2b'),VW/2-s/2,GY-s*.18,s,s*.4);x.globalAlpha=1;x.globalCompositeOperation='source-over'}}
 window.NF=function(boss){if(!C)return;x.save();x.translate(cam|0,0);const cv=C.L[4].c,k=cv.width/TW,ox=Math.round(-((cam*1.4)%TW)*S)/S;x.globalAlpha=.92;for(let q=0;q<2;q++)x.drawImage(cv,ox+q*TW,0,TW+.6,VH);x.globalAlpha=1;
 let v=gc.v9;if(!v||gc.v9w!=VW+'|'+boss){v=x.createRadialGradient(VW/2,VH/2,VH*.42,VW/2,VH/2,Math.max(VW,VH)*.72);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,boss?'rgba(6,3,12,.55)':'rgba(0,0,0,.5)');gc.v9=v;gc.v9w=VW+'|'+boss}x.fillStyle=v;x.fillRect(0,0,VW,VH);x.restore()};
@@ -5307,4 +5314,48 @@ window.clearTimeout=function(id){if(L.has(id)){L.delete(id);return}return CT(id)
 /* Algumas plataformas (ex.: prévias sem dispositivo de áudio) recusam iniciar o áudio.
    Isso não deve aparecer como erro do jogo. */
 window.addEventListener('unhandledrejection',e=>{const r=e.reason,m=String((r&&(r.message||r.name))||r);if(/audio/i.test(m)||/InvalidState/.test(m))e.preventDefault()});
+</script>
+
+<script id="mp-respawn">
+/* ===== Multiplayer: quem morre volta para a sala dos amigos (não vai ao checkpoint nem ao menu) ===== */
+(()=>{
+const RS_T=4;                       /* segundos de espera antes de voltar */
+let rsTimer=0;
+const rsInfo=()=>window.__mpInfo?window.__mpInfo():null;
+function rsRespawn(){
+  rsTimer=0;
+  if(st!='dead')return;
+  const mi=rsInfo();
+  if(!mi){menu();return}            /* saiu da sala durante a espera */
+  /* amigos vivos (presença s=1): volta no andar em que estão mais jogadores; sem amigos vivos, fica no próprio andar */
+  const alive=mi.peers.filter(p=>p.presence&&p.presence.s===1&&typeof p.presence.F==='number');
+  let tgt=F,pick=null;
+  if(alive.length){
+    const cnt=new Map();
+    for(const p of alive)cnt.set(p.presence.F,(cnt.get(p.presence.F)||0)+1);
+    let best=null;
+    for(const[k,c]of cnt)if(best===null||c>cnt.get(best)||(c===cnt.get(best)&&k>best))best=k;
+    tgt=best;pick=alive.find(p=>p.presence.F===best).presence;
+  }
+  sf(tgt);                           /* mesmo andar = mesmo mapa da sala (semente da sala) */
+  P.hp=Math.max(1,Math.round(P.mhp*.5));P.inv=2;P.vx=0;P.vy=0;
+  if(pick){P.x=Math.max(20,Math.min(W-60,(+pick.x||60)+(Math.random()<.5?-28:28)));P.y=Math.max(40,(+pick.y||GY-34)-40)}
+  st='play';hide();
+  msg=pick?(tgt==F?'Você voltou para junto dos seus amigos':'Você voltou ao andar '+tgt+', onde estão seus amigos'):'Você voltou ao início do andar '+F;
+  msgT=2.5;
+}
+const _hu3=hurt;
+hurt=function(d,s){const was=st,r=_hu3.apply(this,arguments);
+  try{
+    if(was=='play'&&st=='dead'&&rsInfo()){
+      clearTimeout(rsTimer);
+      show(`<div class="dk"><div class="dks">☠</div><h1>Você caiu</h1><div class="dkf">Andar ${F}</div><p class="dkm">Voltando para a sala dos seus amigos em <b id="rsC">${RS_T}</b>s</p><div class="dkb"><button class="dks2" onclick="mpRsMenu()">Menu</button></div></div>`,'dth');
+      let left=RS_T;
+      const tick=()=>{left--;const c=document.getElementById('rsC');if(c)c.textContent=Math.max(0,left);if(left<=0)rsRespawn();else rsTimer=setTimeout(tick,1000)};
+      rsTimer=setTimeout(tick,1000);
+    }
+  }catch(e){console.error('respawn',e)}
+  return r};
+window.mpRsMenu=()=>{clearTimeout(rsTimer);rsTimer=0;menu()};
+})();
 </script>
