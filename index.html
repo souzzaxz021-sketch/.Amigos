@@ -3350,7 +3350,7 @@ async function join(code){
  const room=await conn();if(!room){MP.err='Multiplayer indisponível aqui. Abra o link publicado do jogo e convide seus amigos pelo menu Compartilhar.';lobby();return}
  await leave();
  try{MP.r=await room.join('t100-'+code);MP.code=code.toUpperCase();MP.err='';MP.un=MP.r.onPeers(()=>{if(L.style.display=='flex')plist();if(Q.style.display=='flex')qlist()});push()}
- catch(e){MP.r=null;MP.err={full:'Sala cheia (máximo de 8 jogadores).',network:'Sem conexão com o servidor. Tente de novo.',timeout:'Sem conexão com o servidor. Tente de novo.'}[e&&e.code]||'Não consegui entrar na sala.'}
+ catch(e){MP.r=null;MP.err={full:'Sala cheia (máximo de 3 jogadores).',network:'Sem conexão com o servidor. Tente de novo.',timeout:'Sem conexão com o servidor. Tente de novo.'}[e&&e.code]||'Não consegui entrar na sala.'}
  lobby()}
 function push(){const r=MP.r;if(!r)return;try{r.presence({n:nm(MP.name),c:MP.col,F:F,x:Math.round(P.x),y:Math.round(P.y),fl:P.f<0?-1:1,at:P.at>0?1:0,hp:Math.round(P.hp),mh:P.mhp,lv:P.lvl,s:MP.playing?(st=='dead'?2:1):0,en:MP.en,em:MP.em}).catch(()=>{})}catch(e){}}
 setInterval(push,70);
@@ -3384,25 +3384,50 @@ setInterval(()=>{const v=!!(MP.r&&MP.playing&&st=='play');P_.style.display=v?'bl
 
 /* amigos no mapa */
 const GH=new Map();
-/* amigos: o mesmo personagem do jogador local (drawP0), recolorido na cor escolhida no lobby */
-function tintPass(c){
-  const sd=(k,v)=>{const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);d.set.call(x,v);Object.defineProperty(x,k,{configurable:true,get:()=>v,set(){}})};
-  x.save();const ks=SKT;SKT=1;
-  try{for(const m of['color','soft-light']){sd('fillStyle',c);sd('strokeStyle','rgba(0,0,0,0)');sd('globalCompositeOperation',m);drawP0()}}
-  finally{SKT=ks;for(const k of['fillStyle','strokeStyle','globalCompositeOperation'])delete x[k];x.restore()}
+/* amigos: o mesmo personagem do jogador local (drawP0), na cor escolhida no lobby.
+   Desenhado uma vez só, sem modos de mistura (que pesam muito no celular). A troca de cor fica no
+   protótipo do canvas e só está ligada enquanto um amigo é desenhado (TON=1), então o jogador local
+   não é afetado. Amigos fora da tela não são desenhados. */
+let TON=0,inPG=0,TC=null,TF=[0,0,0],TM=new Map();
+const hex3=h=>{const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+function tintOf(s){
+  let r=TM.get(s);if(r!==undefined)return r;
+  r=s;
+  let v=null,a=1;
+  if(/^#[0-9a-f]{6}$/i.test(s)){const n=parseInt(s.slice(1),16);v=[n>>16&255,n>>8&255,n&255]}
+  else{const m=/^rgba?\(([\d.]+),([\d.]+),([\d.]+)(?:,([\d.]+))?\)$/.exec(s);if(m){v=[+m[1],+m[2],+m[3]];a=m[4]===undefined?1:+m[4]}}
+  if(v&&v[0]+v[1]+v[2]>0){
+    const Lo=(.3*v[0]+.59*v[1]+.11*v[2])/255,fl=.3*TF[0]+.59*TF[1]+.11*TF[2],d=fl*(1.2*Lo-.13);
+    const ch=i=>Math.max(0,Math.min(1,TF[i]+d))*255|0;
+    r='rgba('+ch(0)+','+ch(1)+','+ch(2)+','+a+')';
+  }
+  TM.set(s,r);return r;
 }
+(()=>{
+  const PR=CanvasRenderingContext2D.prototype;
+  const fs=Object.getOwnPropertyDescriptor(PR,'fillStyle'),ss=Object.getOwnPropertyDescriptor(PR,'strokeStyle'),cg=PR.createLinearGradient;
+  const on=()=>TON&&!inPG;
+  const mv=v=>typeof v==='string'?tintOf(v):(v&&v.__g?v.__g:v);
+  Object.defineProperty(PR,'fillStyle',{configurable:true,get:fs.get,set(v){fs.set.call(this,on()?mv(v):v)}});
+  Object.defineProperty(PR,'strokeStyle',{configurable:true,get:ss.get,set(v){ss.set.call(this,on()?mv(v):v)}});
+  PR.createLinearGradient=function(a,b,c,d){const g=cg.call(this,a,b,c,d);return on()?{__g:g,addColorStop(o,k){g.addColorStop(o,tintOf(k))}}:g};
+  const pg0=window.PG;   /* gradientes do corpo: a cor é trocada antes de gerar o gradiente */
+  window.PG=(cc,a,b)=>{if(!TON)return pg0(cc,a,b);inPG=1;try{return pg0(tintOf(cc),a,b)}finally{inPG=0}};
+})();
 function ghost(g,d,now){
   const c=okc(d.c),f=d.fl<0?-1:1,X=g.x,Y=g.y;
   const dt=Math.min(.05,Math.max(.001,(now-(g.lt===undefined?now:g.lt))/1000));
   const vx=g.lx===undefined?0:(X-g.lx)/dt,vy=g.ly===undefined?0:(Y-g.ly)/dt;
   g.lx=X;g.ly=Y;g.lt=now;
+  if(X-cam<-90||X-cam>VW+90)return;   /* fora da tela: não desenha (economiza CPU) */
   const q=g.P||(g.P={inv:0,dIT:0,djT:0,lT:0,cb:0,rb:0,ab:0,rT:0,ph:0,at:0});
   q.x=X;q.y=Y;q.f=f;q.vx=vx;q.vy=vy;q.og=Math.abs(vy)<40?1:0;q.ph+=Math.abs(vx)*dt*.07;
   q.at=d.at?.3-(now%300)/1000:0;
   const me=P,sa=window.SKACC;
-  x.save();x.globalAlpha=.88;window.SKACC=null;P=q;
-  try{drawP0();tintPass(c)}catch(e){}
-  finally{P=me;window.SKACC=sa;x.restore()}
+  if(c!==TC){TC=c;TF=hex3(c);TM.clear()}
+  x.save();x.globalAlpha=.88;window.SKACC=null;P=q;TON=1;
+  try{drawP0()}catch(e){}
+  finally{TON=0;P=me;window.SKACC=sa;x.restore()}
   x.save();x.textAlign='center';x.font='bold 10px system-ui';const n=nm(d.n);x.fillStyle='rgba(0,0,0,.65)';x.fillText(n,X+10,Y-11);x.fillStyle=c;x.fillText(n,X+9,Y-12);
   const hp=Math.max(0,Math.min(1,(+d.hp||0)/(+d.mh||1)));x.fillStyle='rgba(0,0,0,.6)';x.fillRect(X-4,Y-8,26,3);x.fillStyle='#ff6a70';x.fillRect(X-4,Y-8,26*hp,3);
   if(now-g.et<3500&&EM.includes(d.em)){x.font='18px system-ui';x.fillText(d.em,X+9,Y-26)}x.restore()

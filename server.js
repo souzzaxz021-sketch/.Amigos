@@ -8,7 +8,7 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const PAGE = fs.readFileSync(path.join(__dirname, 'index.html'));
 
-const MAX_PEERS = 8;     // jogadores por sala
+const MAX_PEERS = 3;     // jogadores por sala (máximo: 3)
 const MAX_BODY = 4096;   // bytes; a presença de cada jogador é bem menor que isso
 const ROOM_RE = /^[a-z0-9-]{3,32}$/;
 // Quem pode chamar o servidor a partir de outro endereço (ex.: https://usuario.github.io).
