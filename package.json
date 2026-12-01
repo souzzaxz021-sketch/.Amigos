@@ -1,13 +1,9 @@
 {
   "name": "torre-100-andares",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Torre dos 100 Andares com multiplayer próprio",
+  "version": "2.0.0",
+  "description": "Torre dos 100 Andares - servidor do multiplayer com mundo compartilhado",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18"
-  }
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=16" },
+  "private": true
 }
