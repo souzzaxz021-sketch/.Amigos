@@ -186,7 +186,7 @@ let st='menu',F=1,W=1500,cam=0,T=0,P,E=[],PR=[],PL=[],CH=null,PA=[],TX=[],door={
 const K={L:0,R:0},I={j:0,a:0};
 let LU=null,RM=0,EDIT=0,UI=Object.assign({co:1,shake:1,num:1,sfx:1,amb:1,fx:1,vol:.7,ly:{}},(()=>{try{return JSON.parse(localStorage.getItem('t100ui'))||{}}catch(e){return{}}})());if(!UI.ly)UI.ly={};
 const ov=$('ov'),show=(h,c)=>{ov.className=c||'';ov.innerHTML=h;ov.style.display='flex';$('ctl').style.display='none'},hide=()=>{ov.style.display='none';$('ctl').style.display='block'};
-function newP(){P={x:60,y:GY-34,w:18,h:34,vx:0,vy:0,f:1,og:1,j:2,hp:100,mhp:100,xp:0,lvl:1,ap:0,hv:0,da:0,sa:0,df:0,co:0,dm:8,cb:0,at:0,ct:0,inv:0,hf:0,buf:0,ph:0}}
+function newP(){P={x:60,y:GY-34,w:18,h:34,vx:0,vy:0,f:1,og:1,j:2,hp:140,mhp:140,xp:0,lvl:1,ap:0,hv:0,da:0,sa:0,df:0,co:0,dm:10,cb:0,at:0,ct:0,inv:0,hf:0,buf:0,ph:0}}
 let KF=null;const eqHp=()=>{let s=0;for(const q in BAG.eq){const it=IT[BAG.eq[q]];if(it&&it.b)s+=it.b.hp|0}return s},persistBag=()=>{try{const s=ld();if(s){KF=s.F||1;sv()}}catch(e){}KF=null};const sv=()=>{try{localStorage.setItem('t100',JSON.stringify({F:KF!=null?KF:RM?((ld()||{}).F||F+1):F+1,eh:eqHp(),mhp:P.mhp,lvl:P.lvl,xp:P.xp,co:P.co,dm:P.dm,sp:P.sp|0,ap:P.ap|0,hv:P.hv|0,da:P.da|0,sa:P.sa|0,df:P.df|0,bag:BAG,sk:SK,skv:2}))}catch(e){}},ld=()=>{try{return JSON.parse(localStorage.getItem('t100'))}catch(e){return null}};
 const sel=b=>{document.querySelectorAll('.mn button').forEach(q=>q.classList.remove('s'));b.classList.add('s')},how=()=>{const f=$('ft');f.textContent=f.dataset.h?'Checkpoints a cada 5 andares, chefões a cada 10':'Analógico: mover   ⇧ pular (duplo)   ⚔ atacar, combo de 3   ☰ menu';f.dataset.h=f.dataset.h?'':'1'};
 function tscene(cv){const _tk=cv._tk=(cv._tk||0)+1;
@@ -251,21 +251,21 @@ show(`<div class="scn"><canvas class="mc"></canvas><div class="col"><div class="
 <div class="ft" id="ft">Checkpoints a cada 5 andares, chefões a cada 10</div></div></div>`,'m');tscene(document.querySelector('.mc'))}
 function go(c){RM=0;const IOS=/iPhone|iPod|iPad/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);if(!IOS){try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}catch(e){}try{if(screen.orientation&&screen.orientation.lock){const r=screen.orientation.lock('landscape');if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 newP();BAG={mat:{},itm:{},eq:{}};SK={};let f=1;const s=c&&ld();if(s){Object.assign(P,{mhp:s.mhp,lvl:s.lvl,xp:s.xp,co:s.co,dm:s.dm,sp:s.sp|0,ap:s.ap===undefined?Math.max(0,s.lvl-1)*2:s.ap|0,hv:s.hv|0,da:s.da|0,sa:s.sa|0,df:s.df|0});BAG=s.bag||BAG;SK=s.sk||{};if(s.skv!=2){let r=0;for(const k in SK)r+=SK[k]|0;P.sp=(P.sp|0)+r;P.mhp-=15*(SK.vt|0);SK={}}Object.keys(Object.assign({},BAG.itm,BAG.mat,BAG.eq)).forEach(ensure);Object.values(BAG.eq).forEach(ensure);if(s.eh!==undefined)P.mhp+=eqHp()-s.eh;P.hp=P.mhp;f=s.F}hide();st='play';sf(f)}
-function sf(n){F=n;const ti=Math.min(9,(n-1)/10|0),boss=n%10==0;W=boss?1200:1500+Math.min(n,60)*6;P.x=60;P.y=GY-34;P.vx=P.vy=0;P.hp=Math.min(P.mhp,P.hp+P.mhp*.08);E=[];PR=[];PL=[];PA=[];TX=[];cleared=0;door={x:W-70,o:0};fade=1;
+function sf(n){F=n;const ti=Math.min(9,(n-1)/10|0),boss=n%10==0;W=boss?1200:1500+Math.min(n,60)*6;P.x=60;P.y=GY-34;P.vx=P.vy=0;P.hp=Math.min(P.mhp,P.hp+P.mhp*(n<=30?.25:.12));E=[];PR=[];PL=[];PA=[];TX=[];cleared=0;door={x:W-70,o:0};fade=1;
 let np=2+R()*3|0,top=null;if(boss){PL.push({x:200,y:GY-60,w:110},{x:W-310,y:GY-60,w:110},{x:W/2-50,y:GY-115,w:100})}else for(let k=0;k<np;k++){const px=300+k*(W-600)/np+rn(0,80);PL.push({x:px,y:GY-60,w:rn(90,130)});if(R()<.55){const u={x:px+60,y:GY-115,w:rn(70,100)};PL.push(u);top=u}}
 CH=(boss||R()<.55)?(top&&R()<.8?{x:top.x+top.w/2-12,y:top.y-18,o:0}:{x:rn(500,W-300),y:GY-18,o:0}):null;if(CH)CH.b=boss||n%5==0;if(boss){window.CHP={x:W-190,y:GY-18,o:0,b:1};CH=null}else window.CHP=null;
 /* Multiplayer com mundo compartilhado: o andar inteiro (mobs e eventos inclusive) usa a semente da sala;
    os inimigos de verdade vêm do anfitrião e a vida deles fica no servidor (mp-world).
    Fora do mundo compartilhado, cada jogador sorteia os próprios mobs, como antes. */
 if(!(window.MPW&&MPW.on))window.__RS=null;
-if(boss)E.push(mk(5,W-300,n));const cnt=boss?0:Math.min(14,4+n/6|0),U=[0];{const q=(n-1)%10;if(q>=1)U.push(1);if(q>=3)U.push(2);if(q>=5)U.push(3);if(q>=7)U.push(4)}
+if(boss)E.push(mk(5,W-300,n));const cnt=boss?0:Math.min(14,3+n/6|0),U=[0];{const q=(n-1)%10;if(q>=1)U.push(1);if(q>=3)U.push(2);if(q>=5)U.push(3);if(q>=7)U.push(4)}
 for(let k=0;k<cnt;k++)E.push(mk(U[Math.sqrt(R())*U.length|0],350+k*(W-700)/cnt+rn(0,60),n));
 msg=boss?'CHEFÃO: '+BN[ti]:`Andar ${n} — ${TH[ti][0]}`;msgT=3}
-function mk(t,px,n){const b=t==5,d=b?[56,64,700+n*70,70,25,60+n*3,30+n]:D[t],hm=b?1.6:1+n*.09;return{t,b,x:px,y:GY-d[1],w:d[0],h:d[1],hp:d[2]*hm,mhp:d[2]*hm,sp:d[3]*(b?1.2:1),d:d[4]*(b?1.4:1)*(1+n*(b?.05:.06)),xp:d[5],co:Math.round((d[6]+(n/10|0))*(1+n*.12)),vx:0,vy:0,f:-1,cd:rn(1,2),hit:0,kx:0,ph:R()*6,by:GY-90-R()*30,tm:1.5,s:'w'}}
+function mk(t,px,n){const b=t==5,d=b?[56,64,700+n*70,70,25,60+n*3,30+n]:D[t],hm=b?1.6:1+n*.09;return{t,b,x:px,y:GY-d[1],w:d[0],h:d[1],hp:d[2]*hm,mhp:d[2]*hm,sp:d[3]*(b?1.2:1),d:b?10+n*.55:d[4]*(1+n*.06),xp:d[5],co:Math.round((d[6]+(n/10|0))*(1+n*.12)),vx:0,vy:0,f:-1,cd:rn(1,2),hit:0,kx:0,ph:R()*6,by:GY-90-R()*30,tm:1.5,s:'w'}}
 function tx(px,py,s,c){if(UI.num&&TX.length<(window.__LOD?8:14))TX.push({x:px,y:py,s,c,t:.8})}
 function paPush(p){if(UI.fx&&PA.length<(window.__LOD?70:140))PA.push(p)}
 function pf(px,py,n,c,v=110){if(!UI.fx)return;for(let i=0;i<n&&PA.length<(window.__LOD?60:110);i++){const a=R()*6.28,s=R()*v;paPush({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,l:.5,c})}}
-function hurt(d,s){if(P.inv>0||st!='play')return;d=Math.max(1,Math.min(d*(1-arM()),P.mhp*.4));P.hp-=d;P.inv=.9;P.vy=-200;P.vx=s?(P.x<s.x?-190:190):-P.f*160;sh=.25;pf(P.x+9,P.y+15,10,'#e5484d');tx(P.x,P.y-6,'-'+(d|0),'#ff6b6b');if(P.hp<=0){P.hp=0;st='dead';KF=(ld()||{}).F||1;sv();KF=null;const cp=(ld()||{}).F||1;show(`<div class="dk"><div class="dks">☠</div><h1>Você caiu</h1><div class="dkf">Andar ${F}</div><div class="dkc"><span>🎒 Itens</span><span>🪙 Moedas</span><span>⭐ Nível</span><span>📈 Atributos</span><span>✨ Habilidades</span></div><p class="dkm">Nada foi perdido: tudo foi salvo.</p><div class="dkr">Você volta ao andar ${cp}</div><div class="dkb"><button class="dkp" onclick="go(1)">Voltar ao andar ${cp}</button><button class="dks2" onclick="menu()">Menu</button></div></div>`,'dth')}}
+function hurt(d,s){if(P.inv>0||st!='play')return;d=Math.max(1,Math.min(d*(1-arM()),P.mhp*.3));P.hp-=d;P.inv=.9;P.vy=-200;P.vx=s?(P.x<s.x?-190:190):-P.f*160;sh=.25;pf(P.x+9,P.y+15,10,'#e5484d');tx(P.x,P.y-6,'-'+(d|0),'#ff6b6b');if(P.hp<=0){P.hp=0;st='dead';KF=(ld()||{}).F||1;sv();KF=null;const cp=(ld()||{}).F||1;show(`<div class="dk"><div class="dks">☠</div><h1>Você caiu</h1><div class="dkf">Andar ${F}</div><div class="dkc"><span>🎒 Itens</span><span>🪙 Moedas</span><span>⭐ Nível</span><span>📈 Atributos</span><span>✨ Habilidades</span></div><p class="dkm">Nada foi perdido: tudo foi salvo.</p><div class="dkr">Você volta ao andar ${cp}</div><div class="dkb"><button class="dkp" onclick="go(1)">Voltar ao andar ${cp}</button><button class="dks2" onclick="menu()">Menu</button></div></div>`,'dth')}}
 const XN=l=>20+l*18+(l*l*.6|0);
 function lvlUp(){let u=0;while(P.xp>=XN(P.lvl)){P.xp-=XN(P.lvl);P.lvl++;P.ap=(P.ap|0)+2;P.sp=(P.sp|0)+1;P.hp=Math.min(P.mhp,P.hp+P.mhp*.3);u++}
 if(u){msg='Nível '+P.lvl+'! +'+u*2+' pontos de atributo, +'+u+' de habilidade';msgT=3;LU={s:performance.now(),l:P.lvl,p:u*2};pf(P.x+9,P.y+10,40,'#ffd24d',200);sh=Math.max(sh,.15);SND.lvl()}}
@@ -1666,7 +1666,7 @@ const am=e.am,t2=e.tm2;if(z.as)e.am=2;else if(z.aw>0){e.am=1;e.tm2=(1-z.aw)*.7}e
 if(a.tl&&a.tl.big){x.save();x.font='bold 20px Georgia';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ff4040';const yy=e.y-34-(z.sc>1.2?30:0);x.strokeText('!',mx,yy);x.fillText('!',mx,yy);x.restore()}};
 const _dw=draw;draw=function(){_dw()};
 /* ===== v10: chefões com muito mais vida e novos ataques ===== */
-{const _mk10=mk;mk=function(t,px,n){const e=_mk10.apply(this,arguments);if(e.b){const m=4.5+.4*Math.min(9,(n-1)/10|0);e.hp=e.mhp=e.mhp*m}return e};
+{const _mk10=mk;mk=function(t,px,n){const e=_mk10.apply(this,arguments);if(e.b){const m=.5*(4.5+.4*Math.min(9,(n-1)/10|0));e.hp=e.mhp=e.mhp*m}return e};
 const NS=['c','z','k','k','c','k','c','z','z','c'],nc=e=>AC[e.ai.k],ns=e=>NS[e.ai.k];
 const nDash=(e,A,t0,t1,dir,m)=>{if(A.t<t0||A.t>=t1)return;e.vx=dir*540;e.f=dir;if(R()<.5)pf(cx(e),e.y+e.h-4,1,'#ddd',60);const k='h'+t0;if(!A[k]&&Math.abs(pxc()-cx(e))<e.w*.55+9&&P.y+34>e.y&&P.y<e.y+e.h){A[k]=1;hurt(e.d*m,{x:cx(e)})}if(e.x<30&&dir<0||e.x>W-e.w-30&&dir>0)e.vx=0};
 Object.assign(AD,{
@@ -5894,4 +5894,7 @@ function onW(d){if(!d||!d.k)return;refresh();if(!W.on)return;
 let sub=null,subC=null;
 setInterval(()=>{const c=conn();if(c!==subC){if(sub)sub();sub=c?c.on(onW):null;subC=c}refresh();if(W.on&&W.ep)flushDmg()},100);
 })();
+
+/* ===== balanceamento: começo mais suave (mobs comuns) ===== */
+{const _mkE=mk;mk=function(t,px,n){const e=_mkE.apply(this,arguments);if(!e.b&&n<30){const r=Math.min(1,(n-1)/29);e.hp=e.mhp=e.mhp*(.65+.35*r);e.d*=.6+.4*r}return e}}
 </script>
